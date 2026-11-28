@@ -14,6 +14,7 @@ import { marcarEnviado, proximosVencimientos, recordatoriosDeHoy } from "@/libre
 import { resumenSemanal } from "@/libreta/resumen";
 import { crearEstadoDemo } from "@/libreta/semilla";
 import { simular } from "@/libreta/simulador";
+import { DURACION_PRESENTACION, NEGOCIO_PRESENTACION, PASOS, pagoDePresentacion } from "@/libreta/presentacion";
 import { fechaCorta, fechaLarga } from "@/libreta/texto/fechas";
 import type { Estado } from "@/libreta/tipos";
 import Onda from "./onda";
@@ -97,6 +98,9 @@ export default function LibretaApp() {
   const idMsg = useRef(1);
   // Energía de la onda de voz (0 a 1): sube con cada palabra que llega del dictado.
   const energia = useRef(0);
+  // Modo presentación: paso actual del guion de 60 s (null si no está en marcha).
+  const [presentacion, setPresentacion] = useState<{ paso: number; fin: boolean } | null>(null);
+  const corrida = useRef(0);
 
   const decir = useCallback((de: Mensaje["de"], t: string, voz?: boolean) => {
     setMensajes((m) => [...m, { id: idMsg.current++, de, texto: t, hora: horaActual(), voz }]);
@@ -206,6 +210,94 @@ export default function LibretaApp() {
     [estado, hoy, cfg, iaDisponible, decir, actualizar],
   );
 
+  // El guion corre en segundo plano: lee siempre la versión más reciente de estas funciones y datos.
+  const ultimo = useRef({ enviar, estado, hoy, cfg, actualizar, decir });
+  useEffect(() => {
+    ultimo.current = { enviar, estado, hoy, cfg, actualizar, decir };
+  });
+
+  const detenerPresentacion = useCallback(() => {
+    corrida.current++;
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    setEscuchando(false);
+    setBorradorVoz("");
+  }, []);
+
+  const iniciarPresentacion = async () => {
+    detenerPresentacion();
+    const id = corrida.current;
+    const sigue = () => corrida.current === id;
+    const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    setAviso(null);
+    setSlug(NEGOCIO_PRESENTACION);
+    await esperar(150);
+    if (!sigue()) return;
+    const u = ultimo.current;
+    if (!u.hoy) return;
+    // Datos de ejemplo limpios para que el guion salga siempre igual.
+    u.actualizar(crearEstadoDemo(u.cfg, u.hoy));
+    setMensajes([{ id: idMsg.current++, de: "libreta", hora: horaActual(), texto: `Hola, ${u.cfg.dueno}. Cuéntame lo que pasa en ${u.cfg.nombre} y lo anoto.` }]);
+    setDestacado(undefined);
+    const inicio = performance.now();
+    for (let i = 0; i < PASOS.length; i++) {
+      const paso = PASOS[i];
+      const falta = inicio + paso.segundo * 1000 - performance.now();
+      if (falta > 0) await esperar(falta);
+      if (!sigue()) return;
+      window.speechSynthesis?.cancel();
+      setPresentacion({ paso: i, fin: false });
+      const a = paso.accion;
+      if (a.tipo === "seccion") setPestana(a.seccion);
+      if (a.tipo === "dictar") {
+        // Dictado simulado: la onda se mueve y la frase aparece palabra a palabra, como con el micrófono.
+        setEscuchando(true);
+        await esperar(700);
+        const palabras = a.frase.split(" ");
+        for (let k = 1; k <= palabras.length; k++) {
+          if (!sigue()) return;
+          energia.current = 1;
+          setBorradorVoz(palabras.slice(0, k).join(" "));
+          await esperar(260);
+        }
+        await esperar(500);
+        if (!sigue()) return;
+        setEscuchando(false);
+        await ultimo.current.enviar(a.frase, true);
+      }
+      if (a.tipo === "pago") {
+        const v = ultimo.current;
+        const r = v.estado && v.hoy ? pagoDePresentacion(v.estado, v.cfg, a.clienteId, v.hoy) : null;
+        if (r) {
+          v.actualizar(r.estado);
+          v.decir("libreta", r.aviso);
+        }
+        setPestana("cobros");
+      }
+      if (a.tipo === "escuchar") {
+        const v = ultimo.current;
+        setPestana("resumen");
+        if (v.estado && v.hoy) hablar(resumenSemanal(v.estado, v.cfg, v.hoy).audio, v.cfg.locale);
+      }
+    }
+    await esperar(Math.max(0, inicio + DURACION_PRESENTACION * 1000 - performance.now()));
+    if (sigue()) setPresentacion({ paso: PASOS.length - 1, fin: true });
+  };
+
+  const reiniciarPresentacion = () => {
+    detenerPresentacion();
+    setPresentacion(null);
+    const v = ultimo.current;
+    if (!v.hoy) return;
+    v.actualizar(crearEstadoDemo(v.cfg, v.hoy));
+    setDestacado(undefined);
+    setPestana("libreta");
+    setMensajes([{ id: idMsg.current++, de: "libreta", hora: horaActual(), texto: "Reinicié la demo con los datos de ejemplo." }]);
+  };
+
+  useEffect(() => () => {
+    corrida.current++;
+  }, []);
+
   const microfono = () => {
     setAviso(null);
     if (escuchando) {
@@ -255,7 +347,7 @@ export default function LibretaApp() {
   }
 
   return (
-    <main className="relative max-w-[88rem] pb-12 pl-[calc(var(--margen-x)+1rem)] pr-4 pt-5 sm:pr-8">
+    <main className={`relative max-w-[88rem] pb-12 ${presentacion ? "pt-36 sm:pt-28" : "pt-5"} pl-[calc(var(--margen-x)+1rem)] pr-4 sm:pr-8`}>
       {/* La fecha de hoy, apuntada en el margen como en cualquier libreta de mostrador. */}
       <p aria-hidden className="mano absolute left-1 top-7 w-[calc(var(--margen-x)-0.5rem)] -rotate-6 text-center text-sm leading-tight text-margen sm:text-base">
         {fechaCorta(hoy)}
@@ -267,6 +359,13 @@ export default function LibretaApp() {
             Dicta lo que vendiste, gastaste o fiaste. Libreta lo anota, lleva la caja y te recuerda quién te debe.
           </p>
         </div>
+        <div className="flex flex-col items-start gap-3 sm:items-end">
+        <button
+          onClick={() => void iniciarPresentacion()}
+          className="trazo border-2 border-margen px-4 py-1.5 font-semibold text-margen hover:bg-margen hover:text-hoja"
+        >
+          Modo presentación (60 s)
+        </button>
         <nav aria-label="Negocio de la demo" className="flex flex-wrap gap-2">
           {negocios.map((n) => (
             <button
@@ -279,6 +378,7 @@ export default function LibretaApp() {
             </button>
           ))}
         </nav>
+        </div>
       </header>
 
       <Cifras cfg={cfg} estado={estado} hoy={hoy} />
@@ -335,7 +435,51 @@ export default function LibretaApp() {
           </div>
         </section>
       </div>
+      {presentacion && (
+        <Presentacion
+          paso={presentacion.paso}
+          fin={presentacion.fin}
+          detener={() => {
+            detenerPresentacion();
+            setPresentacion(null);
+          }}
+          reiniciar={reiniciarPresentacion}
+        />
+      )}
     </main>
+  );
+}
+
+// ── Modo presentación ──────────────────────────────────────────────────────
+
+function Presentacion(p: { paso: number; fin: boolean; detener: () => void; reiniciar: () => void }) {
+  const paso = PASOS[p.paso];
+  return (
+    <aside
+      aria-label="Modo presentación"
+      className="fixed inset-x-3 top-3 z-20 mx-auto max-w-3xl rounded-2xl bg-tinta px-5 pb-4 pt-3 text-hoja"
+    >
+      <ol aria-label={`Paso ${p.paso + 1} de ${PASOS.length}`} className="mb-2 flex gap-1">
+        {PASOS.map((x, i) => (
+          <li key={x.segundo} className={`h-1 flex-1 rounded-full ${i <= p.paso ? "bg-margen" : "bg-hoja/25"}`} />
+        ))}
+      </ol>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="mano min-w-0 flex-1 text-xl leading-snug sm:text-2xl" aria-live="polite">
+          {paso.rotulo}
+        </p>
+        <div className="flex shrink-0 gap-2">
+          {!p.fin && (
+            <button onClick={p.detener} className="trazo border-2 border-hoja/60 px-3 py-1 text-sm font-semibold">
+              Detener
+            </button>
+          )}
+          <button onClick={p.reiniciar} className="trazo border-2 border-hoja bg-hoja px-3 py-1 text-sm font-semibold text-tinta">
+            Reiniciar
+          </button>
+        </div>
+      </div>
+    </aside>
   );
 }
 

@@ -2,6 +2,13 @@
 
 Última actualización: 28/11/2026.
 
+## Modo presentación (28/11/2026)
+- Botón «Modo presentación (60 s)»: ejecuta el guion de `PROSPECCION.md` con el almacén y datos de ejemplo limpios:
+  dictado simulado con onda de voz, fiado a doña Marta, recordatorios, pago de prueba de Carlos, resumen en voz y «¿y si subo la carne un 10 %?».
+- Rótulos del guion arriba, con progreso por pasos, botones «Detener» y «Reiniciar» (vuelve a los datos de ejemplo).
+- El guion vive en `src/libreta/presentacion.ts` y las frases pasan por el motor real (sin respuestas escritas a mano). 4 tests nuevos (70 en total).
+- Verificado con Playwright: los 8 pasos en 60 s sin errores de consola.
+
 ## Rediseño visual (28/11/2026)
 - Identidad propia: la página entera es una libreta cuadriculada verde-gris pálido con margen rojo y la fecha apuntada en él.
   Las anotaciones, los totales y los nombres van «a mano» (Kalam); el texto de lectura en Lexend. Ambas fuentes OFL, alojadas en el repo.
@@ -23,7 +30,8 @@
 | #1 | Alcance, base del proyecto, CI, configuración de 3 negocios | Fusionado en main |
 | #5 | Motor, interfaz con voz, pago de prueba, IA opcional y documentos (sustituye a #2, #3 y #4, cerrados al borrarse sus ramas base) | Fusionado en main |
 | #6 | Auditoría fase 4: CSP con nonce | Fusionado en main |
-| (nuevo) | Rediseño visual: libreta cuadriculada | Abierto |
+| #7 | Rediseño visual: libreta cuadriculada | Abierto |
+| (nuevo) | Modo presentación del guion de 60 s (incluye #7) | Abierto |
 
 ## Qué funciona
 - Dictar o escribir ventas, gastos, fiados y cobros; entiende modismos de AR, MX y ES y responde siempre en neutro.
@@ -36,7 +44,7 @@
 ## Pendiente
 - [ ] Prueba manual del micrófono y del audio en Chrome (escritorio y Android) y Safari (iPhone).
 - [ ] Desplegar una preview (Vercel) — no se ha desplegado nada.
-- [ ] Grabar el vídeo de 60 s (guion en `PROSPECCION.md`).
+- [ ] Grabar el vídeo de 60 s con el modo presentación (guion en `PROSPECCION.md`).
 - [ ] Rellenar `[TARIFA_HORA_USD]` y `[CUOTA_MENSUAL_USD]` en `PRESUPUESTO.md`.
 - [ ] Fase 2: WhatsApp Cloud API, transcripción en servidor, Supabase con RLS, pagos reales por país (ver `ALCANCE.md`).
 - [ ] Antes de producción: límite de peticiones compartido (ver `AUDITORIA.md`).
