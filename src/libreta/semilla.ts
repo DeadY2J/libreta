@@ -52,14 +52,14 @@ export function crearEstadoDemo(cfg: ConfigNegocio, hoy: string): Estado {
       e = registrar(e, cfg, { tipo: "venta", importe, items, fecha, concepto: concepto(items) }, { ahora: 0 }).estado;
     }
     if (d % 7 === 1) {
-      e = registrar(e, cfg, { tipo: "gasto", importe: redondear(cfg, ventasSemana * 0.45), categoriaId: "mercaderia", fecha, concepto: "Reposición al proveedor" }, { ahora: 0 }).estado;
+      e = registrar(e, cfg, { tipo: "gasto", importe: redondear(cfg, ventasSemana * 0.35), categoriaId: "mercaderia", fecha, concepto: "Reposición al proveedor" }, { ahora: 0 }).estado;
       ventasSemana = 0;
     }
     // Servicios proporcionales a lo que vende el negocio, para que las cifras sean creíbles en cualquier moneda.
     const promedioDiario = ventasTotales / (21 - d);
     if (d === 12) e = registrar(e, cfg, { tipo: "gasto", importe: redondear(cfg, promedioDiario * 1.5), categoriaId: "servicios", fecha, concepto: "Luz" }, { ahora: 0 }).estado;
     if (d === 4) e = registrar(e, cfg, { tipo: "gasto", importe: redondear(cfg, promedioDiario * 0.6), categoriaId: "servicios", fecha, concepto: "Internet" }, { ahora: 0 }).estado;
-    if (d === 2) e = registrar(e, cfg, { tipo: "gasto", importe: redondear(cfg, promedioDiario * 3), categoriaId: "alquiler", fecha, concepto: "Alquiler" }, { ahora: 0 }).estado;
+    if (d === 2) e = registrar(e, cfg, { tipo: "gasto", importe: redondear(cfg, promedioDiario * 1.5), categoriaId: "alquiler", fecha, concepto: "Alquiler" }, { ahora: 0 }).estado;
   }
 
   const [, c2, c3] = cfg.clientes;
