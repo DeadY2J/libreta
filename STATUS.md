@@ -2,6 +2,10 @@
 
 Última actualización: 28/11/2026.
 
+## Test de humo con Playwright (28/11/2026)
+- `npm run test:e2e` (tras `npm run build`): portada sin errores de consola ni desbordamiento a 390 px, fiado escrito que sube «Te deben»,
+  arranque y parada del modo presentación, y página de pago de prueba. 4 tests en unos 9 s; también en la CI.
+
 ## Modo presentación (28/11/2026)
 - Botón «Modo presentación (60 s)»: ejecuta el guion de `PROSPECCION.md` con el almacén y datos de ejemplo limpios:
   dictado simulado con onda de voz, fiado a doña Marta, recordatorios, pago de prueba de Carlos, resumen en voz y «¿y si subo la carne un 10 %?».
@@ -31,7 +35,8 @@
 | #5 | Motor, interfaz con voz, pago de prueba, IA opcional y documentos (sustituye a #2, #3 y #4, cerrados al borrarse sus ramas base) | Fusionado en main |
 | #6 | Auditoría fase 4: CSP con nonce | Fusionado en main |
 | #7 | Rediseño visual: libreta cuadriculada | Abierto |
-| (nuevo) | Modo presentación del guion de 60 s (incluye #7) | Abierto |
+| #8 | Modo presentación del guion de 60 s (incluye #7) | Abierto |
+| (nuevo) | Test de humo con Playwright (incluye #7 y #8) | Abierto |
 
 ## Qué funciona
 - Dictar o escribir ventas, gastos, fiados y cobros; entiende modismos de AR, MX y ES y responde siempre en neutro.
