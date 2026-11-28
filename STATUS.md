@@ -2,6 +2,13 @@
 
 Última actualización: 28/11/2026.
 
+## Rediseño visual (28/11/2026)
+- Identidad propia: la página entera es una libreta cuadriculada verde-gris pálido con margen rojo y la fecha apuntada en él.
+  Las anotaciones, los totales y los nombres van «a mano» (Kalam); el texto de lectura en Lexend. Ambas fuentes OFL, alojadas en el repo.
+- Elemento memorable: «Te deben» rodeado con un círculo de lápiz rojo que se traza al cambiar la cifra; la caja de hoy, con subrayado doble.
+- Onda de voz dibujada mientras se dicta (sube con cada palabra que llega del dictado; no abre el micrófono por su cuenta). Quieta con movimiento reducido.
+- Verificado: typecheck, tests y build en verde; sin errores de consola; sin desbordamiento a 390 px.
+
 ## Revisión del 28/11/2026 (auditoría fase 4)
 - CSP completa con nonce por petición (`src/proxy.ts`), verificada en navegador sin errores.
 - Typecheck, 66 tests, build y `npm audit` (0 vulnerabilidades) en verde; axe sin incidencias en la vista inicial; sin desbordamiento a 375 px.
@@ -14,7 +21,9 @@
 | PR | Contenido | Estado |
 |---|---|---|
 | #1 | Alcance, base del proyecto, CI, configuración de 3 negocios | Fusionado en main |
-| #5 | Motor, interfaz con voz, pago de prueba, IA opcional y documentos (sustituye a #2, #3 y #4, cerrados al borrarse sus ramas base) | Abierto |
+| #5 | Motor, interfaz con voz, pago de prueba, IA opcional y documentos (sustituye a #2, #3 y #4, cerrados al borrarse sus ramas base) | Fusionado en main |
+| #6 | Auditoría fase 4: CSP con nonce | Fusionado en main |
+| (nuevo) | Rediseño visual: libreta cuadriculada | Abierto |
 
 ## Qué funciona
 - Dictar o escribir ventas, gastos, fiados y cobros; entiende modismos de AR, MX y ES y responde siempre en neutro.
