@@ -1,51 +1,76 @@
 @import "tailwindcss";
 
-/* Paleta de libreta de papel: hoja crema, tinta azul, margen rojo para lo que se debe. */
+/*
+ * Libreta cuadriculada: papel verde-gris muy pálido, grafito para escribir,
+ * margen rojo para lo que se debe y un verde de caja para lo que entra.
+ */
 @theme {
-  --color-hoja: #f6f1e4;
-  --color-hoja-oscura: #ece4cf;
-  --color-renglon: #d9cfb4;
-  --color-tinta: #1d2a3f;
-  --color-tinta-suave: #55617a;
-  --color-azul: #2b4c7e;
-  --color-azul-claro: #e3e9f4;
-  --color-margen: #b8412c;
-  --color-margen-claro: #f6e1db;
-  --color-caja: #2d6a4f;
-  --color-caja-claro: #dcefe4;
-  --color-burbuja: #dcf3d2;
-  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --color-hoja: #e8eee9;
+  --color-hoja-oscura: #d9e2db;
+  --color-renglon: #c2cec6;
+  --color-tinta: #303538;
+  --color-tinta-suave: #566067;
+  --color-azul: #2a5884;
+  --color-azul-claro: #d8e3ec;
+  --color-margen: #b3302a;
+  --color-margen-claro: #f2dcd8;
+  --color-caja: #275f42;
+  --color-caja-claro: #d3e6d9;
+  --color-burbuja: #d2e2d7;
+  --color-grafito: #262a2d;
+  --font-sans: var(--font-texto), ui-sans-serif, system-ui, sans-serif;
+  --font-mano: var(--font-kalam), "Segoe Print", "Bradley Hand", cursive;
 }
+
+:root { --cuadro: 1.5rem; --margen-x: 3.25rem; }
+@media (min-width: 640px) { :root { --margen-x: 5.5rem; } }
 
 html { background: var(--color-hoja); color: var(--color-tinta); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-h1, h2 { font-variation-settings: "opsz" 48; }
-
-:focus-visible { outline: 2px solid var(--color-azul); outline-offset: 2px; border-radius: 4px; }
-
-.cifra { font-family: var(--font-cifras), var(--font-bricolage), sans-serif; font-variation-settings: "wdth" 75; font-feature-settings: "tnum"; letter-spacing: -0.02em; }
-
-/* Hoja rayada con margen rojo, como una libreta de almacén. */
-.rayado {
-  background-color: #fffdf7;
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  /* La página entera es la hoja: cuadrícula de 1,5 rem y la línea roja del margen. */
+  background-color: var(--color-hoja);
   background-image:
-    linear-gradient(90deg, transparent 2.1rem, rgb(184 65 44 / 0.35) 2.1rem, rgb(184 65 44 / 0.35) calc(2.1rem + 1px), transparent calc(2.1rem + 1px)),
-    repeating-linear-gradient(transparent, transparent 1.95rem, var(--color-renglon) 1.95rem, var(--color-renglon) 2rem);
+    linear-gradient(90deg, transparent calc(var(--margen-x) - 1px), rgb(179 48 42 / 0.55) calc(var(--margen-x) - 1px), rgb(179 48 42 / 0.55) calc(var(--margen-x) + 1px), transparent calc(var(--margen-x) + 1px)),
+    linear-gradient(rgb(150 172 160 / 0.32) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(150 172 160 / 0.32) 1px, transparent 1px);
+  background-size: 100% 100%, var(--cuadro) var(--cuadro), var(--cuadro) var(--cuadro);
+  background-attachment: local;
 }
 
-/* El único momento animado: la línea que se acaba de anotar se "escribe" en la libreta. */
+:focus-visible { outline: 3px solid var(--color-azul); outline-offset: 2px; border-radius: 6px; }
+
+.mano { font-family: var(--font-mano); }
+.cifra { font-family: var(--font-mano); font-weight: 700; letter-spacing: 0; }
+
+/* Trazo hecho a mano: radios desiguales, como un círculo de lápiz. */
+.trazo { border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px; }
+
+/* Lo que se debe, rodeado en rojo como en la libreta de papel. */
+.rodeado { position: relative; display: inline-block; }
+.rodeado > svg { position: absolute; inset: -0.2em -0.55em; width: calc(100% + 1.1em); height: calc(100% + 0.4em); pointer-events: none; overflow: visible; }
+
+/* Subrayado doble de las cuentas cerradas. */
+.subrayado-doble { text-decoration: underline double; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+
+/* Pestaña elegida: subrayada a mano con lápiz rojo. */
+.pestana[aria-selected="true"] { text-decoration: underline wavy var(--color-margen); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+
+/* Filas de la libreta alineadas a la cuadrícula. */
+.fila { min-height: calc(var(--cuadro) * 2); }
+
+/* El único momento animado: la línea que se acaba de anotar se "escribe" con lápiz. */
 @keyframes anotar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.anotada { animation: anotar 0.9s ease-out; background-color: var(--color-azul-claro); }
+.anotada { animation: anotar 1s cubic-bezier(0.3, 0.6, 0.3, 1); background-color: rgb(42 88 132 / 0.08); }
 
-@keyframes escuchando { 0%, 100% { box-shadow: 0 0 0 0 rgb(184 65 44 / 0.5); } 50% { box-shadow: 0 0 0 10px rgb(184 65 44 / 0); } }
-.escuchando { animation: escuchando 1.2s infinite; }
+@keyframes trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.trazar { stroke-dasharray: 1; animation: trazar 0.8s ease-out 0.3s both; }
 
-.fondo-chat {
-  background-color: #e9e2cf;
-  background-image: radial-gradient(rgb(29 42 63 / 0.06) 1px, transparent 1px);
-  background-size: 14px 14px;
-}
+.fondo-chat { background-color: var(--color-grafito); }
 
 @media (prefers-reduced-motion: reduce) {
-  .anotada, .escuchando { animation: none; }
+  .anotada, .trazar { animation: none; }
+  html { scroll-behavior: auto; }
 }

@@ -16,6 +16,7 @@ import { crearEstadoDemo } from "@/libreta/semilla";
 import { simular } from "@/libreta/simulador";
 import { fechaCorta, fechaLarga } from "@/libreta/texto/fechas";
 import type { Estado } from "@/libreta/tipos";
+import Onda from "./onda";
 import { cargarEstado, guardarEstado, hoyEn, leerAviso, CLAVE_ESTADO, CLAVE_AVISO } from "./almacen-navegador";
 
 type Mensaje = { id: number; de: "dueno" | "libreta"; texto: string; hora: string; voz?: boolean };
@@ -94,6 +95,8 @@ export default function LibretaApp() {
   const reconocedor = useRef<Reconocedor | null>(null);
   const finChat = useRef<HTMLDivElement>(null);
   const idMsg = useRef(1);
+  // Energía de la onda de voz (0 a 1): sube con cada palabra que llega del dictado.
+  const energia = useRef(0);
 
   const decir = useCallback((de: Mensaje["de"], t: string, voz?: boolean) => {
     setMensajes((m) => [...m, { id: idMsg.current++, de, texto: t, hora: horaActual(), voz }]);
@@ -220,12 +223,16 @@ export default function LibretaApp() {
     rec.continuous = false;
     let final = "";
     rec.onresult = (ev) => {
+      energia.current = 1;
       let t = "";
       for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
       setBorradorVoz(t);
       if (ev.results[ev.results.length - 1].isFinal) final = t;
     };
     rec.onerror = (ev) => setAviso(ev.error === "not-allowed" ? "Permite el uso del micrófono para dictar." : "No te escuché bien. Prueba otra vez.");
+    (rec as unknown as { onsoundstart: (() => void) | null }).onsoundstart = () => {
+      energia.current = 0.7;
+    };
     rec.onend = () => {
       setEscuchando(false);
       if (final) void enviar(final, true);
@@ -244,16 +251,21 @@ export default function LibretaApp() {
   };
 
   if (!estado || !hoy) {
-    return <main className="grid min-h-dvh place-items-center text-tinta-suave">Abriendo la libreta…</main>;
+    return <main className="mano grid min-h-dvh place-items-center text-2xl text-tinta-suave">Abriendo la libreta…</main>;
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <main className="relative max-w-[88rem] pb-12 pl-[calc(var(--margen-x)+1rem)] pr-4 pt-5 sm:pr-8">
+      {/* La fecha de hoy, apuntada en el margen como en cualquier libreta de mostrador. */}
+      <p aria-hidden className="mano absolute left-1 top-7 w-[calc(var(--margen-x)-0.5rem)] -rotate-6 text-center text-sm leading-tight text-margen sm:text-base">
+        {fechaCorta(hoy)}
+      </p>
+      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-margen">Fábrica · demo</p>
-          <h1 className="text-3xl font-extrabold sm:text-4xl">Libreta</h1>
-          <p className="max-w-xl text-tinta-suave">Tu socio contable por notas de voz: ventas, gastos, fiados y cobros, sin escribir números.</p>
+          <h1 className="mano text-5xl font-bold leading-none sm:text-6xl">Libreta</h1>
+          <p className="mt-2 max-w-md leading-snug text-tinta-suave">
+            Dicta lo que vendiste, gastaste o fiaste. Libreta lo anota, lleva la caja y te recuerda quién te debe.
+          </p>
         </div>
         <nav aria-label="Negocio de la demo" className="flex flex-wrap gap-2">
           {negocios.map((n) => (
@@ -261,15 +273,17 @@ export default function LibretaApp() {
               key={n.slug}
               onClick={() => setSlug(n.slug)}
               aria-pressed={n.slug === cfg.slug}
-              className={`rounded-full border px-3 py-1.5 text-sm transition ${n.slug === cfg.slug ? "border-tinta bg-tinta text-hoja" : "border-renglon bg-white/60 hover:border-tinta"}`}
+              className={`trazo mano border-2 px-3 py-1 text-lg leading-tight ${n.slug === cfg.slug ? "border-tinta bg-tinta text-hoja" : "border-transparent hover:border-tinta-suave"}`}
             >
-              {BANDERA[n.pais]} {n.rubro}
+              <span aria-hidden>{BANDERA[n.pais]}</span> {n.rubro}
             </button>
           ))}
         </nav>
       </header>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,400px)_1fr]">
+      <Cifras cfg={cfg} estado={estado} hoy={hoy} />
+
+      <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,380px)_1fr]">
         <Chat
           cfg={cfg}
           mensajes={mensajes}
@@ -284,13 +298,13 @@ export default function LibretaApp() {
           pensando={pensando}
           finChat={finChat}
           iaDisponible={iaDisponible}
+          energia={energia}
         />
         <section aria-label="Libreta del negocio" className="min-w-0">
-          <Cifras cfg={cfg} estado={estado} hoy={hoy} />
-          <div role="tablist" aria-label="Secciones" className="mt-4 flex gap-1 overflow-x-auto border-b border-renglon">
+          <div role="tablist" aria-label="Secciones" className="flex gap-5 overflow-x-auto pb-1">
             {(
               [
-                ["libreta", "Libreta"],
+                ["libreta", "Anotaciones"],
                 ["cobros", "Fiados y cobros"],
                 ["resumen", "Resumen semanal"],
                 ["simulador", "¿Y si…?"],
@@ -301,21 +315,21 @@ export default function LibretaApp() {
                 role="tab"
                 aria-selected={pestana === id}
                 onClick={() => setPestana(id)}
-                className={`whitespace-nowrap rounded-t-lg px-3 py-2 text-sm font-semibold ${pestana === id ? "border border-b-0 border-renglon bg-white text-tinta" : "text-tinta-suave hover:text-tinta"}`}
+                className={`pestana mano whitespace-nowrap py-1 text-xl ${pestana === id ? "font-bold text-tinta" : "text-tinta-suave hover:text-tinta"}`}
               >
                 {nombre}
               </button>
             ))}
           </div>
-          <div className="rounded-b-xl rounded-tr-xl border border-t-0 border-renglon bg-white p-4">
+          <div className="mt-4">
             {pestana === "libreta" && <VistaLibreta cfg={cfg} estado={estado} hoy={hoy} destacado={destacado} />}
             {pestana === "cobros" && <VistaCobros cfg={cfg} estado={estado} hoy={hoy} destacado={destacado} actualizar={actualizar} decir={decir} />}
             {pestana === "resumen" && <VistaResumen cfg={cfg} estado={estado} hoy={hoy} />}
             {pestana === "simulador" && <VistaSimulador cfg={cfg} estado={estado} hoy={hoy} />}
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-tinta-suave">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 text-sm text-tinta-suave">
             <p>Datos ficticios. Lo que anotes se guarda solo en este navegador. Los pagos son de prueba.</p>
-            <button onClick={reiniciar} className="underline hover:text-tinta">
+            <button onClick={reiniciar} className="underline decoration-margen underline-offset-4 hover:text-tinta">
               Reiniciar demo
             </button>
           </div>
@@ -341,65 +355,65 @@ function Chat(p: {
   pensando: boolean;
   finChat: React.RefObject<HTMLDivElement | null>;
   iaDisponible: boolean;
+  energia: React.RefObject<number>;
 }) {
   return (
-    <section aria-label="Chat con Libreta" className="flex h-[min(78dvh,680px)] flex-col overflow-hidden rounded-[1.6rem] border-4 border-tinta bg-tinta shadow-xl">
-      <div className="flex items-center gap-3 px-4 py-3 text-hoja">
-        <div aria-hidden className="grid size-9 place-items-center rounded-full bg-hoja text-lg">
-          📒
-        </div>
-        <div className="min-w-0">
-          <p className="font-bold leading-tight">Libreta</p>
-          <p className="truncate text-xs opacity-75">
-            {p.cfg.nombre} · {p.iaDisponible ? "reglas + IA" : "modo sin conexión (reglas)"}
-          </p>
-        </div>
+    <section aria-label="Chat con Libreta" className="fondo-chat flex h-[min(76dvh,640px)] flex-col overflow-hidden rounded-[1.75rem] text-hoja lg:sticky lg:top-4">
+      <div className="flex items-center gap-3 px-5 pb-3 pt-4">
+        <p className="mano text-2xl font-bold leading-none">Libreta</p>
+        <p className="min-w-0 truncate text-sm text-hoja/70">
+          {p.cfg.nombre}, {p.iaDisponible ? "reglas e IA" : "sin conexión (reglas)"}
+        </p>
       </div>
-      <div className="fondo-chat flex-1 space-y-2 overflow-y-auto px-3 py-4" aria-live="polite">
+      <div className="flex-1 space-y-2 overflow-y-auto px-3 py-3" aria-live="polite">
         {p.mensajes.map((m) => (
           <div key={m.id} className={`flex ${m.de === "dueno" ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3 py-2 text-[0.93rem] leading-snug shadow-sm ${m.de === "dueno" ? "rounded-br-sm bg-burbuja" : "rounded-bl-sm bg-white"}`}>
-              {m.voz && <span className="mb-1 block text-xs font-semibold text-margen">🎤 Nota de voz</span>}
+            <div className={`max-w-[86%] whitespace-pre-line rounded-2xl px-3 py-2 text-[0.95rem] leading-snug text-tinta ${m.de === "dueno" ? "rounded-br-md bg-burbuja" : "rounded-bl-md bg-hoja"}`}>
+              {m.voz && <span className="mano mb-0.5 block text-sm font-bold text-margen">Nota de voz</span>}
               <Rico texto={m.texto} />
-              <span className="ml-2 inline-block translate-y-1 text-[0.65rem] text-tinta-suave">{m.hora}</span>
+              <span className="ml-2 inline-block translate-y-1 text-[0.7rem] text-tinta-suave">{m.hora}</span>
             </div>
           </div>
         ))}
-        {p.pensando && <p className="text-sm text-tinta-suave">Libreta está pensando…</p>}
+        {p.pensando && <p className="mano px-2 text-hoja/80">Libreta está pensando…</p>}
         <div ref={p.finChat} />
       </div>
-      {(p.escuchando || p.borradorVoz) && (
-        <p className="bg-margen-claro px-4 py-2 text-sm text-margen" role="status">
-          {p.borradorVoz ? `«${p.borradorVoz}»` : "Escuchando… habla con naturalidad."}
-        </p>
-      )}
       {p.aviso && (
-        <p className="bg-margen-claro px-4 py-2 text-sm text-margen" role="alert">
+        <p className="mx-3 mb-2 rounded-xl bg-margen-claro px-3 py-2 text-sm text-margen" role="alert">
           {p.aviso}
         </p>
       )}
       <form
-        className="flex items-center gap-2 bg-hoja-oscura p-2"
+        className="flex items-center gap-2 border-t border-hoja/15 p-3"
         onSubmit={(e) => {
           e.preventDefault();
           p.enviar(p.texto);
         }}
       >
-        <label htmlFor="mensaje" className="sr-only">
-          Escribe lo que pasó en el negocio
-        </label>
-        <input
-          id="mensaje"
-          value={p.texto}
-          onChange={(e) => p.setTexto(e.target.value)}
-          maxLength={500}
-          placeholder="Escribe o dicta…"
-          autoComplete="off"
-          className="min-w-0 flex-1 rounded-full border border-renglon bg-white px-4 py-2.5 text-[0.95rem] outline-none focus:border-azul"
-        />
-        {p.texto.trim() ? (
-          <button type="submit" className="grid size-11 shrink-0 place-items-center rounded-full bg-caja text-white" aria-label="Enviar">
-            ➤
+        {p.escuchando || p.borradorVoz ? (
+          <div className="min-w-0 flex-1 rounded-2xl bg-hoja px-3 py-1.5 text-tinta" role="status">
+            <Onda energia={p.energia} etiqueta="Onda de tu voz mientras dictas" />
+            <p className="mano truncate text-base leading-tight">{p.borradorVoz ? `«${p.borradorVoz}»` : "Te escucho, habla con naturalidad…"}</p>
+          </div>
+        ) : (
+          <>
+            <label htmlFor="mensaje" className="sr-only">
+              Escribe lo que pasó en el negocio
+            </label>
+            <input
+              id="mensaje"
+              value={p.texto}
+              onChange={(e) => p.setTexto(e.target.value)}
+              maxLength={500}
+              placeholder="Escribe o dicta…"
+              autoComplete="off"
+              className="min-w-0 flex-1 rounded-full bg-hoja px-4 py-3 text-[0.95rem] text-tinta outline-none placeholder:text-tinta-suave"
+            />
+          </>
+        )}
+        {p.texto.trim() && !p.escuchando ? (
+          <button type="submit" className="grid size-12 shrink-0 place-items-center rounded-full bg-caja text-xl text-white" aria-label="Enviar">
+            <span aria-hidden>➤</span>
           </button>
         ) : (
           <button
@@ -408,9 +422,16 @@ function Chat(p: {
             aria-pressed={p.escuchando}
             aria-label={p.escuchando ? "Dejar de escuchar" : "Dictar una nota de voz"}
             title={p.vozSoportada ? "Dictar (el navegador transcribe el audio)" : "Tu navegador no permite dictar"}
-            className={`grid size-11 shrink-0 place-items-center rounded-full text-lg text-white ${p.escuchando ? "escuchando bg-margen" : "bg-caja"} ${p.vozSoportada ? "" : "opacity-50"}`}
+            className={`grid size-12 shrink-0 place-items-center rounded-full bg-margen text-white ${p.vozSoportada ? "" : "opacity-50"}`}
           >
-            🎤
+            {p.escuchando ? (
+              <span aria-hidden className="block size-4 rounded-sm bg-white" />
+            ) : (
+              <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+              </svg>
+            )}
           </button>
         )}
       </form>
@@ -420,27 +441,55 @@ function Chat(p: {
 
 // ── Panel ──────────────────────────────────────────────────────────────────
 
+/** Círculo de lápiz rojo alrededor de lo que se debe. */
+function CirculoRojo() {
+  return (
+    <svg aria-hidden viewBox="0 0 100 40" preserveAspectRatio="none">
+      <path
+        className="trazar"
+        pathLength={1}
+        d="M30 5 C55 1 92 6 96 20 C99 33 65 39 42 37 C16 35 2 29 4 18 C6 9 22 4 44 3"
+        fill="none"
+        stroke="var(--color-margen)"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 function Cifras({ cfg, estado, hoy }: { cfg: ConfigNegocio; estado: Estado; hoy: string }) {
   const f = (n: number) => formatoDinero(cfg, n);
   const dia = caja(estado, cfg, hoy, hoy);
   const sem = caja(estado, cfg, semanaDe(hoy).desde, hoy);
   const deben = deudores(estado, hoy);
   const totalDeben = deben.reduce((a, d) => a + d.saldo, 0);
-  const tarjetas = [
-    { titulo: "Caja de hoy", valor: f(dia.neto), detalle: `${f(dia.ventas)} en ventas`, color: "text-caja" },
-    { titulo: "Esta semana", valor: f(sem.neto), detalle: `gastos ${f(sem.gastos)}`, color: "text-azul" },
-    { titulo: "Te deben", valor: f(totalDeben), detalle: `${deben.length} ${deben.length === 1 ? "persona" : "personas"}`, color: "text-margen" },
-  ];
   return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-3">
-      {tarjetas.map((t) => (
-        <div key={t.titulo} className="rounded-xl border border-renglon bg-white px-3 py-3">
-          <p className="text-xs text-tinta-suave sm:text-sm">{t.titulo}</p>
-          <p className={`cifra text-xl font-bold sm:text-3xl ${t.color}`}>{t.valor}</p>
-          <p className="truncate text-xs text-tinta-suave">{t.detalle}</p>
-        </div>
-      ))}
-    </div>
+    <dl className="mt-7 flex flex-wrap items-end gap-x-12 gap-y-5">
+      <div>
+        <dt className="text-sm text-tinta-suave">Caja de hoy</dt>
+        <dd className="cifra subrayado-doble text-4xl leading-tight text-caja sm:text-5xl">{f(dia.neto)}</dd>
+        <dd className="text-sm text-tinta-suave">{f(dia.ventas)} en ventas</dd>
+      </div>
+      <div>
+        <dt className="text-sm text-tinta-suave">Esta semana</dt>
+        <dd className="cifra text-3xl leading-tight sm:text-4xl">{f(sem.neto)}</dd>
+        <dd className="text-sm text-tinta-suave">gastos {f(sem.gastos)}</dd>
+      </div>
+      <div>
+        <dt className="text-sm text-tinta-suave">Te deben</dt>
+        <dd className="cifra text-3xl leading-tight text-margen sm:text-4xl">
+          <span key={totalDeben} className="rodeado">
+            <CirculoRojo />
+            {f(totalDeben)}
+          </span>
+        </dd>
+        <dd className="text-sm text-tinta-suave">
+          {deben.length} {deben.length === 1 ? "persona" : "personas"}
+        </dd>
+      </div>
+    </dl>
   );
 }
 
@@ -456,27 +505,27 @@ function VistaLibreta({ cfg, estado, hoy, destacado }: { cfg: ConfigNegocio; est
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_minmax(0,260px)]">
       <div>
-        <h2 className="mb-2 font-bold">Últimas anotaciones</h2>
-        <ol className="rayado overflow-hidden rounded-lg border border-renglon">
+        <h2 className="sr-only">Últimas anotaciones</h2>
+        <ol>
           {ultimos.map((m) => {
             const cliente = m.clienteId ? estado.clientes.find((c) => c.id === m.clienteId)?.nombre : undefined;
             return (
-              <li key={m.id} className={`flex h-8 items-center gap-2 pl-10 pr-3 text-sm ${m.id === destacado ? "anotada" : ""}`}>
-                <span className="w-10 shrink-0 text-xs text-tinta-suave">{fechaCorta(m.fecha)}</span>
-                <span className={`w-14 shrink-0 text-xs font-semibold uppercase ${COLOR[m.tipo]}`}>{ETIQUETA[m.tipo]}</span>
-                <span className="min-w-0 flex-1 truncate">{cliente ? `${cliente} · ` : ""}{m.concepto}</span>
-                <span className={`cifra shrink-0 font-semibold ${m.tipo === "gasto" ? "text-margen" : ""}`}>
+              <li key={m.id} className={`fila mano flex items-center gap-3 px-1 text-lg leading-tight ${m.id === destacado ? "anotada" : ""}`}>
+                <span className="w-12 shrink-0 text-base text-tinta-suave">{fechaCorta(m.fecha)}</span>
+                <span className={`w-14 shrink-0 text-base ${COLOR[m.tipo]}`}>{ETIQUETA[m.tipo]}</span>
+                <span className="min-w-0 flex-1 truncate">{cliente ? `${cliente}: ` : ""}{m.concepto}</span>
+                <span className={`cifra shrink-0 text-xl ${m.tipo === "gasto" ? "text-margen" : ""}`}>
                   {m.tipo === "gasto" ? "−" : ""}
                   {f(m.importe)}
                 </span>
               </li>
             );
           })}
-          {!ultimos.length && <li className="h-8 pl-10 text-sm leading-8 text-tinta-suave">Todavía no hay nada anotado.</li>}
+          {!ultimos.length && <li className="fila mano flex items-center px-1 text-lg text-tinta-suave">Todavía no hay nada anotado. Dicta tu primera venta.</li>}
         </ol>
       </div>
       <div>
-        <h2 className="mb-2 font-bold">Gastos de los últimos 7 días</h2>
+        <h2 className="mano mb-3 text-xl font-bold">Gastos de los últimos 7 días</h2>
         {gastos.length ? (
           <ul className="space-y-2">
             {gastos.map((g) => (
@@ -485,8 +534,8 @@ function VistaLibreta({ cfg, estado, hoy, destacado }: { cfg: ConfigNegocio; est
                   <span className="truncate">{g.nombre}</span>
                   <span className="cifra font-semibold">{f(g.total)}</span>
                 </div>
-                <div className="mt-1 h-2 rounded-full bg-hoja-oscura">
-                  <div className="h-2 rounded-full bg-margen" style={{ width: `${(g.total / max) * 100}%` }} />
+                <div className="mt-1 h-2.5">
+                  <div className="trazo h-2.5 bg-margen/80" style={{ width: `${(g.total / max) * 100}%` }} />
                 </div>
               </li>
             ))}
@@ -522,24 +571,24 @@ function VistaCobros(p: { cfg: ConfigNegocio; estado: Estado; hoy: string; desta
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-bold">Recordatorios para hoy</h2>
+        <h2 className="mano text-2xl font-bold">Recordatorios para hoy</h2>
         <p className="mb-3 text-sm text-tinta-suave">
           Uno por persona, en la fecha que acordaron. Libreta no envía nada sola: revisa cada mensaje, cópialo y envíalo tú desde tu WhatsApp.
         </p>
         {recordatorios.length ? (
           <ul className="grid gap-3 xl:grid-cols-2">
             {recordatorios.map((r) => (
-              <li key={r.cliente.id} className="rounded-xl border border-renglon bg-hoja p-3">
+              <li key={r.cliente.id} className="border-l-4 border-margen py-1 pl-4">
                 <div className="mb-2 flex items-baseline justify-between gap-2">
-                  <p className="font-semibold">{r.cliente.nombre}</p>
-                  <p className="cifra text-lg font-bold text-margen">{f(r.total)}</p>
+                  <p className="mano text-xl font-bold">{r.cliente.nombre}</p>
+                  <p className="cifra text-2xl text-margen">{f(r.total)}</p>
                 </div>
                 <p className="mb-2 text-xs text-tinta-suave">{r.diasVencido === 0 ? "Vence hoy" : `Vencido hace ${r.diasVencido} ${r.diasVencido === 1 ? "día" : "días"}`} · {r.enlace?.nombreMetodo}</p>
-                <div className="whitespace-pre-line rounded-lg rounded-tl-sm bg-burbuja p-2 text-sm">
+                <div className="whitespace-pre-line rounded-2xl rounded-tl-md bg-burbuja p-3 text-sm leading-snug">
                   <Rico texto={r.mensaje} />
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button onClick={() => copiar(r.cliente.id, r.mensaje)} className="rounded-full border border-tinta px-3 py-1 text-sm">
+                  <button onClick={() => copiar(r.cliente.id, r.mensaje)} className="trazo border-2 border-tinta px-3 py-1 text-sm font-semibold">
                     {copiado === r.cliente.id ? "Copiado ✓" : "Copiar mensaje"}
                   </button>
                   <button
@@ -547,7 +596,7 @@ function VistaCobros(p: { cfg: ConfigNegocio; estado: Estado; hoy: string; desta
                       p.actualizar(marcarEnviado(estado, cfg, r.cliente.id, hoy));
                       p.decir("libreta", `Listo, anoté que le enviaste el recordatorio a *${r.cliente.nombre}*. No vuelvo a proponértelo hasta dentro de ${cfg.recordatorios.diasEntreRecordatorios} días.`);
                     }}
-                    className="rounded-full bg-tinta px-3 py-1 text-sm text-hoja"
+                    className="trazo border-2 border-tinta bg-tinta px-3 py-1 text-sm font-semibold text-hoja"
                   >
                     Ya lo envié
                   </button>
@@ -562,14 +611,14 @@ function VistaCobros(p: { cfg: ConfigNegocio; estado: Estado; hoy: string; desta
       </div>
 
       <div>
-        <h2 className="mb-2 font-bold">Libreta de fiados</h2>
+        <h2 className="mano mb-1 text-2xl font-bold">Libreta de fiados</h2>
         {deben.length ? (
-          <ul className="divide-y divide-renglon rounded-lg border border-renglon">
+          <ul>
             {deben.map((d) => (
-              <li key={d.cliente.id} className="px-3 py-2">
+              <li key={d.cliente.id} className="py-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold">{d.cliente.nombre}</span>
-                  <span className="cifra font-bold text-margen">{f(d.saldo)}</span>
+                  <span className="mano text-xl font-bold">{d.cliente.nombre}</span>
+                  <span className="cifra text-2xl text-margen">{f(d.saldo)}</span>
                 </div>
                 <ul className="mt-1 space-y-0.5 text-sm text-tinta-suave">
                   {d.fiados.map((x) => (
@@ -622,16 +671,16 @@ function VistaResumen({ cfg, estado, hoy }: { cfg: ConfigNegocio; estado: Estado
               }, 500);
             }
           }}
-          className="rounded-full bg-tinta px-4 py-2 font-semibold text-hoja"
+          className="trazo border-2 border-tinta bg-tinta px-4 py-2 font-semibold text-hoja"
         >
-          {hablando ? "⏹ Detener" : "🔊 Escuchar resumen"}
+          {hablando ? "Detener" : "Escuchar resumen"}
         </button>
         <p className="text-sm text-tinta-suave">
           Del {fechaLarga(r.desde)} al {fechaLarga(r.hasta)}
         </p>
       </div>
       {sinAudio && <p className="mb-2 text-sm text-margen">Tu navegador no puede leer en voz alta; aquí tienes el texto.</p>}
-      <div className="whitespace-pre-line rounded-xl rounded-tl-sm bg-burbuja p-4 leading-relaxed shadow-sm">
+      <div className="whitespace-pre-line border-l-4 border-azul bg-hoja/80 py-2 pl-4 pr-2 leading-relaxed">
         <Rico texto={r.texto} />
       </div>
     </div>
@@ -660,7 +709,7 @@ function VistaSimulador({ cfg, estado, hoy }: { cfg: ConfigNegocio; estado: Esta
       <div className="space-y-4">
         <label className="block text-sm font-semibold">
           Producto
-          <select value={valido} onChange={(e) => setProductoId(e.target.value)} className="mt-1 block w-full rounded-lg border border-renglon bg-white px-2 py-2 font-normal">
+          <select value={valido} onChange={(e) => setProductoId(e.target.value)} className="mt-1 block w-full rounded-lg border-2 border-tinta/40 bg-hoja px-2 py-2 font-normal">
             {cfg.productos.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nombre} · {f(p.precio)}
@@ -695,13 +744,13 @@ function VistaSimulador({ cfg, estado, hoy }: { cfg: ConfigNegocio; estado: Esta
                 <th scope="row" className="py-1.5 text-left font-semibold">
                   {n}
                 </th>
-                <td className="cifra py-1.5">{a}</td>
-                <td className="cifra py-1.5 font-semibold">{b}</td>
+                <td className="cifra py-1.5 text-lg font-normal">{a}</td>
+                <td className="cifra py-1.5 text-lg">{b}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <div className="mt-4 whitespace-pre-line rounded-xl bg-azul-claro p-3 text-sm leading-relaxed">
+        <div className="mt-4 whitespace-pre-line border-l-4 border-azul bg-hoja/80 py-2 pl-4 pr-2 text-sm leading-relaxed">
           <Rico texto={s.texto} />
         </div>
       </div>
