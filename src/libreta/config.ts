@@ -82,6 +82,8 @@ export type ConfigNegocio = {
    * Es una suposición editable, no un dato medido.
    */
   elasticidadPrecio: number;
+  /** Frases de ejemplo que se muestran al dueño (en neutro: las ve en la interfaz). */
+  ejemplos: string[];
   /** Paleta del negocio en la interfaz. */
   color: string;
 };
@@ -133,6 +135,14 @@ export const almacenRosa: ConfigNegocio = {
   ],
   recordatorios: { diasEntreRecordatorios: 3, maxPorDia: 15 },
   elasticidadPrecio: -0.7,
+  ejemplos: [
+    "le fié dos kilos de carne a doña Marta, me paga el viernes",
+    "vendí tres kilos de carne y una yerba",
+    "pagué la luz, quince mil",
+    "don Carlos me pagó la mitad",
+    "¿quién me debe?",
+    "¿y si subo la carne un 10 %?",
+  ],
   color: "#2f5d8a",
 };
 
@@ -167,6 +177,14 @@ export const esteticaLupita: ConfigNegocio = {
   ],
   recordatorios: { diasEntreRecordatorios: 4, maxPorDia: 10 },
   elasticidadPrecio: -0.5,
+  ejemplos: [
+    "hoy hice tres cortes y un tinte",
+    "Paty me quedó a deber un peinado, me paga la otra semana",
+    "pagué la renta, seis mil pesos",
+    "Carmen me pagó por transferencia",
+    "¿cuánto vendí esta semana?",
+    "¿y si pongo el corte a 300?",
+  ],
   color: "#9b3d6b",
 };
 
@@ -201,6 +219,14 @@ export const barElPuerto: ConfigNegocio = {
   ],
   recordatorios: { diasEntreRecordatorios: 3, maxPorDia: 10 },
   elasticidadPrecio: -0.9,
+  ejemplos: [
+    "apúntale a Manolo dos cañas y un pulpo, me lo paga mañana",
+    "hoy vendí doce menús",
+    "pagué la cuota de autónomos, 300 euros",
+    "Pili me hizo un Bizum de 20 euros",
+    "¿quién me debe?",
+    "¿y si subo el café un 10 %?",
+  ],
   color: "#1f6b5c",
 };
 
