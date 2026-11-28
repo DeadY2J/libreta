@@ -35,6 +35,7 @@ function ejemploDe(cfg: ConfigNegocio, re: RegExp, otro: string): string {
 
 function textoIncompleto(i: Extract<Interpretacion, { tipo: "incompleto" }>, cfg: ConfigNegocio): string {
   const fiado = ejemploDe(cfg, /fié|apúnta|deber/i, "le fié un kilo de pan a doña Marta");
+  if (i.falta === "separar") return "Ahí hay dos cosas a la vez. Dímelas por separado, primero la venta y después el fiado, y anoto cada una.";
   if (i.intencion === "fiado" && i.falta === "cliente") return `¿A quién se lo fiaste? Dímelo con el nombre, por ejemplo: ${fiado}.`;
   if (i.intencion === "fiado") return `¿Cuánto fue? Dime el producto o el importe, por ejemplo: ${fiado}.`;
   if (i.intencion === "cobro") return `¿Quién te pagó? Por ejemplo: ${ejemploDe(cfg, /pagó|bizum/i, "Marta me pagó la mitad")}.`;

@@ -305,6 +305,11 @@ export function interpretar(texto: string, cfg: ConfigNegocio, hoy: string, clie
   const esGasto = tiene(s, RE.gasto);
   const esVenta = tiene(s, RE.venta);
 
+  // Dos operaciones en una frase ("vendí tres panes y le fié uno a Marta"): mejor pedirlas por separado que anotar mal.
+  if (fiadoFuerte && /\b(vendi|vendimos|cobre)\b/.test(s) && /\b(fie|fiamos|fiado|fiada|fiao)\b/.test(s)) {
+    return { tipo: "incompleto", intencion: "venta", falta: "separar" };
+  }
+
   // Cobro de fiado (antes que gasto: "me pagó" no es "pagué").
   if (esCobro && !fiadoFuerte) {
     const cliente = extraerCliente(c);
