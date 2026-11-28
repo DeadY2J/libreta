@@ -32,7 +32,9 @@ function Rico({ texto }: { texto: string }) {
     <>
       {partes.map((p, i) => {
         if (/^\*[^*]+\*$/.test(p)) return <strong key={i}>{p.slice(1, -1)}</strong>;
-        if (p.includes("/pago/prueba?"))
+        // Solo enlaces de esta misma app (rutas relativas o el propio origen): nunca enlaces externos escritos en el chat.
+        const propio = p.startsWith("/pago/prueba?") || (typeof window !== "undefined" && p.startsWith(`${window.location.origin}/pago/prueba?`));
+        if (p.includes("/pago/prueba?") && propio)
           return (
             <a key={i} href={p} target="_blank" rel="noopener" className="break-all text-azul underline">
               enlace de pago (prueba)
