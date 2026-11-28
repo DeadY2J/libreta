@@ -14,7 +14,7 @@ Sin fallos críticos ni altos abiertos. Un hallazgo medio se corrigió en esta p
 | S1 | Media | El chat convertía en enlace cualquier URL que contuviera `/pago/prueba?`, también de otros dominios escritos por el usuario. | **Corregido**: solo se enlazan rutas relativas o del propio origen (`Rico` en `libreta-app.tsx`). React escapa todo el texto; no hay `dangerouslySetInnerHTML`. |
 | S2 | Media | `/api/interpretar` gasta dinero de IA por petición. | **Mitigado**: solo existe con clave configurada, 10 peticiones/min por IP, texto ≤ 500 caracteres, ≤ 200 clientes, y la interfaz solo lo llama si las reglas no entienden la frase. Límite en memoria: con varias instancias hace falta uno compartido (Upstash/Redis o el firewall de la plataforma). |
 | S3 | Media | La salida del LLM podría inventar productos, importes o fechas (o venir manipulada por inyección en la frase). | **Mitigado**: `validarInterpretacion` (Zod) rechaza tipos desconocidos, importes ≤ 0, fechas futuras o de hace más de un año y vencimientos pasados; los importes de productos se recalculan con el precio de lista y las categorías inventadas caen en «otros». Tests incluidos. El modelo nunca toca la libreta directamente. |
-| S4 | Media | CSP completa (script-src/style-src) no aplicada: Next.js necesita nonces para sus scripts en línea. | Abierto, pendiente antes de producción (igual que en Recepción 24/7). |
+| S4 | Media | CSP completa (script-src/style-src) no aplicada: Next.js necesita nonces para sus scripts en línea. | **Corregido (28/11/2026)**: CSP completa con nonce por petición en `src/proxy.ts` (ver sección de revisión). |
 | S5 | Media | Web Speech API: en Chrome el audio se transcribe en servidores de Google. El dueño dicta importes y nombres de clientes. | Documentado en ALCANCE y aquí. Para producción: transcripción propia (Whisper o similar) y aviso de privacidad. |
 | S6 | Baja | La página de pago de prueba acepta cualquier importe en la URL. | Aceptado: solo modifica la libreta del propio navegador y está marcada como prueba. Con pagos reales, el importe se fija en el servidor y se confirma por webhook firmado. |
 | S7 | Baja | Datos en `localStorage` sin cifrar y sin límite de tamaño. | Aceptado para la demo (solo los ve quien los escribe). En producción: Supabase con RLS por negocio. |
@@ -43,3 +43,33 @@ Comprobado sin hallazgos:
 | Móvil | Sin scroll horizontal a 390 px (Playwright); el chat queda arriba y la libreta debajo. |
 | Rendimiento | Página principal estática; el motor corre en el navegador (sin viajes al servidor salvo la IA opcional). |
 | Pendiente de prueba manual | Micrófono y lectura en voz alta (no se pueden probar en un navegador sin cabeza). Probar en Chrome de escritorio y Android, y Safari de iPhone. |
+
+## Revisión del 28/11/2026 (fase 4 completa)
+
+Pasada de auditoría sobre `main` de las seis apps de la Fábrica, en la nube. Resultado: **sin críticos, altos ni medios
+abiertos que se puedan corregir sin cuentas reales**. Lo que depende de cuentas reales queda pendiente y no se da por bueno.
+
+Corregido en esta pasada:
+- **CSP completa** (S4): `src/proxy.ts` genera un nonce por petición y aplica `default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic'`
+  (sin `unsafe-inline` ni `unsafe-eval` en producción), `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`
+  y `upgrade-insecure-requests`. `style-src` mantiene `'unsafe-inline'` porque React usa atributos `style` (riesgo bajo). Las páginas
+  pasan a render dinámico (`connection()` en el layout) para que el nonce sea nuevo en cada visita. Las rutas API llevan
+  `frame-ancestors 'none'; object-src 'none'; base-uri 'none'`. Política en `src/*/csp.ts` con test (`tests/csp.test.ts`).
+
+Comprobado (todo contra `next build` + `next start`, Chromium sin cabeza):
+
+| Comprobación | Resultado |
+|---|---|
+| Typecheck · tests · build | OK · 66 tests en verde · OK |
+| `npm audit` | 0 vulnerabilidades |
+| CSP en navegador | Cabecera con nonce en la página; scripts de Next con nonce; React hidrata y responde a clics; 0 errores en consola |
+| Accesibilidad (axe-core 4.10, WCAG 2 A/AA, vista inicial) | 0 incidencias |
+| Móvil (375 px) | Sin desbordamiento horizontal |
+| Rendimiento (Pixel 5 emulado, CPU ×4, red lenta) | LCP 2,6 s · CLS 0 · TTFB ≈ 150 ms (local) |
+| Voseo y modismos | Ninguno fuera de los tests de modismos y de los patrones que sirven para entender al usuario |
+| Documentos de la Fábrica | ALCANCE, AUDITORIA, PRESUPUESTO (marcadores `[TARIFA_HORA_USD]` y `[CUOTA_MENSUAL_USD]` sin rellenar), PROSPECCION y STATUS presentes |
+
+Límites honestos de esta pasada: axe solo cubre la vista inicial (no todos los estados), el rendimiento se midió en local
+(no en Vercel ni con Lighthouse) y no hubo prueba en móviles físicos.
+
+**Pendiente que no se puede dar por bueno sin cuentas reales:** Micrófono y lectura en voz alta en Chrome/Android y Safari/iPhone reales (no se pueden probar sin cabeza), IA real con clave, y Supabase con RLS por negocio.
