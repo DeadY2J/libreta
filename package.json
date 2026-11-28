@@ -1,0 +1,31 @@
+{
+  "name": "fabrica-libreta",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fábrica · Libreta: socio contable por notas de voz para pequeños negocios de Latinoamérica y España.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.108",
+    "@ai-sdk/openai-compatible": "^3.0.94",
+    "ai": "^7.0.181",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.10",
+    "@types/react": "^19.3.2",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}
