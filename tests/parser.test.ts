@@ -114,6 +114,10 @@ describe("consultas, simulaciones y deshacer", () => {
     expect(interpretar("¿y si pongo el corte a 300?", mx, HOY)).toEqual({ tipo: "simulacion", productoId: "corte", cambioPct: 20 });
   });
 
+  it("pide por separado dos operaciones dichas en una frase", () => {
+    expect(interpretar("vendí tres panes y le fié uno a Marta", ar, HOY)).toEqual({ tipo: "incompleto", intencion: "venta", falta: "separar" });
+  });
+
   it("deshacer y frases sin sentido", () => {
     expect(interpretar("borra lo último", ar, HOY)).toEqual({ tipo: "deshacer" });
     expect(interpretar("me equivoqué", ar, HOY)).toEqual({ tipo: "deshacer" });

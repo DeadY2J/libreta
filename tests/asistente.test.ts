@@ -34,6 +34,7 @@ const FRASES = [
   "Rocío me pagó",
   "mirá vos, qué día, güey",
   "le fié 2 kilos de carne a Marta, me paga el viernes",
+  "vendí tres panes y le fié uno a Marta",
 ];
 
 describe("asistente", () => {

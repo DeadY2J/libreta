@@ -20,7 +20,7 @@ export type Interpretacion =
   | { tipo: "consulta"; pregunta: Pregunta; cliente?: RefCliente }
   | { tipo: "simulacion"; productoId: string; cambioPct: number }
   | { tipo: "deshacer" }
-  | { tipo: "incompleto"; intencion: "venta" | "gasto" | "fiado" | "cobro" | "simulacion"; falta: "importe" | "cliente" | "producto" | "porcentaje" }
+  | { tipo: "incompleto"; intencion: "venta" | "gasto" | "fiado" | "cobro" | "simulacion"; falta: "importe" | "cliente" | "producto" | "porcentaje" | "separar" }
   | { tipo: "desconocido" };
 
 export type TipoMovimiento = "venta" | "gasto" | "fiado" | "cobro";
