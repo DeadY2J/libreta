@@ -2,6 +2,12 @@
 
 Última actualización: 28/11/2026.
 
+## Revisión del 28/11/2026 (auditoría fase 4)
+- CSP completa con nonce por petición (`src/proxy.ts`), verificada en navegador sin errores.
+- Typecheck, 66 tests, build y `npm audit` (0 vulnerabilidades) en verde; axe sin incidencias en la vista inicial; sin desbordamiento a 375 px.
+- Pendiente con cuentas reales (no se da por bueno): Micrófono y lectura en voz alta en Chrome/Android y Safari/iPhone reales (no se pueden probar sin cabeza), IA real con clave, y Supabase con RLS por negocio.
+- Detalle en `AUDITORIA.md`. No desplegado.
+
 ## Estado
 **MVP terminado en modo demo** (sin claves).
 
@@ -19,13 +25,12 @@
 - 63 tests, typecheck y build en verde; `npm audit` sin vulnerabilidades.
 
 ## Pendiente
-- [ ] Revisar y fusionar #5.
 - [ ] Prueba manual del micrófono y del audio en Chrome (escritorio y Android) y Safari (iPhone).
 - [ ] Desplegar una preview (Vercel) — no se ha desplegado nada.
 - [ ] Grabar el vídeo de 60 s (guion en `PROSPECCION.md`).
 - [ ] Rellenar `[TARIFA_HORA_USD]` y `[CUOTA_MENSUAL_USD]` en `PRESUPUESTO.md`.
 - [ ] Fase 2: WhatsApp Cloud API, transcripción en servidor, Supabase con RLS, pagos reales por país (ver `ALCANCE.md`).
-- [ ] Antes de producción: CSP completa con nonces y límite de peticiones compartido (ver `AUDITORIA.md`).
+- [ ] Antes de producción: límite de peticiones compartido (ver `AUDITORIA.md`).
 
 ## Límites conocidos (honestos)
 - El parser por reglas entiende frases cortas y habituales. Si en una frase van una venta y un fiado a la vez, pide decirlas por separado en vez de anotar mal. Frases largas o raras pueden no entenderse; la IA opcional cubre parte de esos casos.
