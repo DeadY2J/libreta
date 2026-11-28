@@ -35,7 +35,7 @@ Comprobado sin hallazgos:
 | Comprobación | Resultado |
 |---|---|
 | `npm run typecheck` | OK |
-| `npm test` | OK · 62 tests (texto, parser, libreta, recordatorios, asistente, resumen, simulador, interfaz y API) |
+| `npm test` | OK · 63 tests (texto, parser, libreta, recordatorios, asistente, resumen, simulador, interfaz y API) |
 | `npm run build` | OK · `/`, `/pago/prueba`, `/api/interpretar` |
 | CI | `.github/workflows/ci.yml` (typecheck, test, build) en cada PR. |
 | Textos | Test que pasa el detector de neutro sobre todas las respuestas, recordatorios, resúmenes, simulaciones y archivos de `src/app`, alimentado con frases con voseo y modismos de AR, MX y ES. |

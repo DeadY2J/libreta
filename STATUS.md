@@ -20,7 +20,7 @@ Orden de fusión: #1 → #2 → #3 → #4 (cada uno sale del anterior).
 - Recordatorios de cobro uno a uno con enlace de pago de prueba según el país; el pago simulado actualiza la libreta.
 - Resumen semanal en texto y en audio; simulador «¿y si…?» de precios.
 - IA opcional (Claude o gateway compatible con OpenAI) solo para frases que las reglas no entienden.
-- 62 tests, typecheck y build en verde; `npm audit` sin vulnerabilidades.
+- 63 tests, typecheck y build en verde; `npm audit` sin vulnerabilidades.
 
 ## Pendiente
 - [ ] Revisar y fusionar los 4 PR.
@@ -32,7 +32,7 @@ Orden de fusión: #1 → #2 → #3 → #4 (cada uno sale del anterior).
 - [ ] Antes de producción: CSP completa con nonces y límite de peticiones compartido (ver `AUDITORIA.md`).
 
 ## Límites conocidos (honestos)
-- El parser por reglas entiende frases cortas y habituales; frases largas con varias operaciones a la vez («vendí tres panes y le fié uno a Marta») solo anotan la primera intención. La IA opcional cubre parte de esos casos.
+- El parser por reglas entiende frases cortas y habituales. Si en una frase van una venta y un fiado a la vez, pide decirlas por separado en vez de anotar mal. Frases largas o raras pueden no entenderse; la IA opcional cubre parte de esos casos.
 - El dictado depende del navegador (Firefox no lo trae) y en Chrome el audio pasa por Google.
 - El simulador usa una elasticidad supuesta; el dato fiable es el punto de equilibrio.
 - Los datos de la demo viven en el navegador: si se borran los datos del sitio, se pierden.

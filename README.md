@@ -17,7 +17,7 @@ Funciona **sin ninguna clave**: el intérprete es un parser por reglas, el dicta
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 62 tests
+npm test           # 63 tests
 npm run typecheck && npm run build
 ```
 
