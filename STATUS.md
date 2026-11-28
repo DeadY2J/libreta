@@ -3,16 +3,12 @@
 Última actualización: 28/11/2026.
 
 ## Estado
-**MVP terminado en modo demo** (sin claves), en 4 PR apilados sin fusionar:
+**MVP terminado en modo demo** (sin claves).
 
-| PR | Parte | Estado |
+| PR | Contenido | Estado |
 |---|---|---|
-| #1 | Alcance, base del proyecto, CI, configuración de 3 negocios | Abierto, CI en verde |
-| #2 | Motor: parser por reglas, libreta, fiados, recordatorios 1:1, resumen, simulador | Abierto |
-| #3 | Interfaz con voz, pago de prueba, IA opcional | Abierto |
-| #4 | Auditoría, presupuesto, prospección, estado y README | Abierto |
-
-Orden de fusión: #1 → #2 → #3 → #4 (cada uno sale del anterior).
+| #1 | Alcance, base del proyecto, CI, configuración de 3 negocios | Fusionado en main |
+| #5 | Motor, interfaz con voz, pago de prueba, IA opcional y documentos (sustituye a #2, #3 y #4, cerrados al borrarse sus ramas base) | Abierto |
 
 ## Qué funciona
 - Dictar o escribir ventas, gastos, fiados y cobros; entiende modismos de AR, MX y ES y responde siempre en neutro.
@@ -23,7 +19,7 @@ Orden de fusión: #1 → #2 → #3 → #4 (cada uno sale del anterior).
 - 63 tests, typecheck y build en verde; `npm audit` sin vulnerabilidades.
 
 ## Pendiente
-- [ ] Revisar y fusionar los 4 PR.
+- [ ] Revisar y fusionar #5.
 - [ ] Prueba manual del micrófono y del audio en Chrome (escritorio y Android) y Safari (iPhone).
 - [ ] Desplegar una preview (Vercel) — no se ha desplegado nada.
 - [ ] Grabar el vídeo de 60 s (guion en `PROSPECCION.md`).
