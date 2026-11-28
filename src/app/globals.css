@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* Paleta de libreta de papel: hoja crema, tinta azul, margen rojo para lo que se debe. */
+@theme {
+  --color-hoja: #f6f1e4;
+  --color-hoja-oscura: #ece4cf;
+  --color-renglon: #d9cfb4;
+  --color-tinta: #1d2a3f;
+  --color-tinta-suave: #55617a;
+  --color-azul: #2b4c7e;
+  --color-azul-claro: #e3e9f4;
+  --color-margen: #b8412c;
+  --color-margen-claro: #f6e1db;
+  --color-caja: #2d6a4f;
+  --color-caja-claro: #dcefe4;
+  --color-burbuja: #dcf3d2;
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+}
+
+html { background: var(--color-hoja); color: var(--color-tinta); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2 { font-variation-settings: "opsz" 48; }
+
+:focus-visible { outline: 2px solid var(--color-azul); outline-offset: 2px; border-radius: 4px; }
+
+.cifra { font-family: var(--font-cifras), var(--font-bricolage), sans-serif; font-variation-settings: "wdth" 75; font-feature-settings: "tnum"; letter-spacing: -0.02em; }
+
+/* Hoja rayada con margen rojo, como una libreta de almacén. */
+.rayado {
+  background-color: #fffdf7;
+  background-image:
+    linear-gradient(90deg, transparent 2.1rem, rgb(184 65 44 / 0.35) 2.1rem, rgb(184 65 44 / 0.35) calc(2.1rem + 1px), transparent calc(2.1rem + 1px)),
+    repeating-linear-gradient(transparent, transparent 1.95rem, var(--color-renglon) 1.95rem, var(--color-renglon) 2rem);
+}
+
+/* El único momento animado: la línea que se acaba de anotar se "escribe" en la libreta. */
+@keyframes anotar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.anotada { animation: anotar 0.9s ease-out; background-color: var(--color-azul-claro); }
+
+@keyframes escuchando { 0%, 100% { box-shadow: 0 0 0 0 rgb(184 65 44 / 0.5); } 50% { box-shadow: 0 0 0 10px rgb(184 65 44 / 0); } }
+.escuchando { animation: escuchando 1.2s infinite; }
+
+.fondo-chat {
+  background-color: #e9e2cf;
+  background-image: radial-gradient(rgb(29 42 63 / 0.06) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anotada, .escuchando { animation: none; }
+}
