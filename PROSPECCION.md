@@ -55,3 +55,34 @@ Graba con el almacén (Argentina) y repite los últimos 20 s con la peluquería 
 - Publicación 1: el vídeo de 60 s con el texto «Hice una libreta de fiados que se usa hablando».
 - Publicación 2: el parser entendiendo «quince lucas», «300 varos» y «20 pavos» (captura de los tests): cómo hacer software para toda Latinoamérica y España sin que suene a ningún país.
 - Publicación 3: el simulador de precios y por qué el «dato firme» es el punto de equilibrio y no la predicción.
+
+## 6. Piloto de 7 días
+
+Oferta de cierre para quien respondió y vio la demo: probarlo una semana con su negocio real antes de decidir.
+Se ofrece en la segunda conversación, nunca en el primer mensaje.
+
+**Reglas comunes**
+- Día 0 (30 minutos con el dueño): se acuerdan **una sola cosa que medir**, cómo está hoy y **qué cifra decide si
+  sigue**. Se apunta antes de empezar; si no hay datos de partida, se dice y se mide desde cero.
+- Mensajes a clientes del negocio: siempre uno a uno, revisados y enviados a mano por una persona.
+- Día 7 (20 minutos): se miran los números juntos. Si se alcanzó la cifra, se pasa al presupuesto en PDF (fase 5).
+  Si no, se termina sin compromiso: se entregan sus datos exportados y se borran de la demo.
+- Límite de preparación por parte de Jorge: [HORAS_MAX_PILOTO] h. Precio del piloto: [PRECIO_PILOTO]
+  (gratis o descontado del presupuesto si sigue).
+
+**Qué se prueba**: el dueño anota hablando las ventas, gastos y fiados de la semana. Es el piloto más fácil: los datos
+ya se guardan en el navegador de su teléfono y no hace falta nada más.
+
+| Qué se mide | Cifra que decide (ejemplo, se ajusta el día 0) |
+|---|---|
+| Días con la caja anotada | 5 de 7 o más |
+| Fiados registrados con fecha de pago | todos los de la semana |
+| Fiados cobrados tras el recordatorio | 1 o más |
+
+Texto para ofrecerlo:
+
+> Si te parece, lo pruebas 7 días: dejas la libreta de papel a un lado y le dices al teléfono lo que vendes y lo que
+> fías. El domingo escuchas tu resumen de la semana y decides si te sirve.
+
+**Antes de ofrecerlo (interno)**: configurar sus productos y precios en `config.ts` y explicarle que, en el piloto, si
+borra los datos del navegador se pierde la libreta (en la versión real va en una base de datos privada).
