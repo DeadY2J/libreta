@@ -27,8 +27,12 @@
 
 | Concepto | Importe |
 |---|---|
-| Cuota de mantenimiento (actualizaciones, cambios menores de catálogo, soporte por WhatsApp) | [CUOTA_MENSUAL_USD] / mes |
-| Costes de terceros, a cargo del cliente y facturados a costo | Hosting (Vercel o similar), base de datos (Supabase), mensajes de WhatsApp según la tarifa de Meta para su país, IA opcional según uso. Se estiman con el cliente según su volumen; con poco uso la IA es de céntimos al mes porque solo se llama cuando las reglas no entienden. |
+| Cuota de mantenimiento (alojamiento, base de datos, actualizaciones, cambios menores de catálogo, soporte por WhatsApp) | [CUOTA_MENSUAL_USD] / mes |
+| Costes de terceros, a cargo del cliente y facturados a costo | Mensajes de WhatsApp según la tarifa de Meta para su país, IA opcional según uso. Se estiman con el cliente según su volumen; con poco uso la IA es de céntimos al mes porque solo se llama cuando las reglas no entienden. |
+
+Alojamiento y base de datos, incluidos en la cuota:
+- Alojamiento: plan de pago apto para uso comercial (Vercel Pro, desde 20 USD al mes, o alternativa equivalente).
+- Base de datos: según la tarifa vigente del proveedor.
 
 ### En moneda local
 
